@@ -4,7 +4,7 @@ module.exports = {
   roots: ['<rootDir>/tests'],
   testMatch: ['**/*.test.ts'],
   transform: {
-    '^.+\\.ts$': 'ts-jest',
+    '^.+\.ts$': 'ts-jest',
   },
   collectCoverageFrom: [
     'lib/**/*.ts',
@@ -27,7 +27,7 @@ module.exports = {
       testTimeout: 10000,
       modulePathIgnorePatterns: ['<rootDir>/dist/'],
       transform: {
-        '^.+\\.ts$': 'ts-jest',
+        '^.+\.ts$': 'ts-jest',
       },
     },
     {
@@ -40,7 +40,7 @@ module.exports = {
       modulePathIgnorePatterns: ['<rootDir>/dist/'],
       setupFilesAfterEnv: ['<rootDir>/tests/integration/setup.ts'],
       transform: {
-        '^.+\\.ts$': 'ts-jest',
+        '^.+\.ts$': 'ts-jest',
       },
     }
   ]
