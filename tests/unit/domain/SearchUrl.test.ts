@@ -41,6 +41,23 @@ describe('SearchUrl Domain Model', () => {
     });
   });
 
+  describe('region names', () => {
+    test.each([
+      ['1', '台北市'],
+      ['4', '新竹市'],
+      ['6', '桃園市'],
+      ['7', '苗栗縣'],
+      ['8', '台中市'],
+      ['17', '高雄市'],
+      ['21', '宜蘭縣'],
+      ['26', '連江縣'],
+      ['9', '區域9']
+    ])('region %s is described as %s', (region, name) => {
+      const url = new SearchUrl(`https://rent.591.com.tw/list?region=${region}`);
+      expect(url.getQueryDescription()).toBe(name);
+    });
+  });
+
   describe('URL manipulation', () => {
     test('should split multi-station URL into individual URLs', () => {
       const multiStationUrl = 'https://rent.591.com.tw/list?region=3&station=4232,4233';
