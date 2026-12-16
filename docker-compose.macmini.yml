@@ -1,0 +1,56 @@
+# Local Mac mini setup: crawler API, its own PostgreSQL, and an hourly schedule
+# that stays off unless the "hourly" profile is requested. See docs/mac-mini.md.
+name: crawler-591
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env.production
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build: .
+    image: crawler-591:local
+    # Skips the image's default command, which prints API_KEY to the log.
+    command: ["bun", "run", "api"]
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      TZ: Asia/Taipei
+    ports:
+      - "127.0.0.1:3591:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  hourly:
+    image: crawler-591:local
+    profiles: ["hourly"]
+    command: ["bun", "run", "scripts/crawl-once.ts", "--every-hour"]
+    restart: unless-stopped
+    env_file: .env.production
+    healthcheck:
+      disable: true
+    environment:
+      TZ: Asia/Taipei
+      API_URL: http://api:3000
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db_data:
+
+# Docker's default address pools are full on this host, so name a free subnet.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.59.1.0/28
